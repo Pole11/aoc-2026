@@ -8,7 +8,7 @@ module top (
     input wire [9:0] num, // inputs are from 0 to 999
 
     // Outputs
-    output reg [27:0] mul // biggest frequency number
+    output wire [30:0] mul // product of biggest frequency numbers
 );
 
 // Internal signals
@@ -39,7 +39,7 @@ always @(posedge clk) begin
 
         // Find the three most frequent numbers
         if ((count[num] + 1) > max_count_1) begin
-            max_count_1 <= count[num];
+            max_count_1 <= count[num] + 1;
 
             if (num != most_frequent_num_1) begin
                 max_count_3 <= max_count_2;
@@ -50,7 +50,7 @@ always @(posedge clk) begin
                 most_frequent_num_1 <= num;
             end
         end else if ((count[num] + 1) > max_count_2) begin
-            max_count_2 <= count[num];
+            max_count_2 <= count[num] + 1;
 
             if (num != most_frequent_num_2) begin
                 max_count_3 <= max_count_2;
@@ -59,15 +59,15 @@ always @(posedge clk) begin
                 most_frequent_num_2 <= num;
             end
         end else if ((count[num] + 1) > max_count_3) begin
-            max_count_3 <= count[num];
+            max_count_3 <= count[num] + 1;
 
             if (num != most_frequent_num_3) begin
                 most_frequent_num_3 <= num;
             end
         end
     end
-
-    mul <= most_frequent_num_1 * most_frequent_num_2 * most_frequent_num_3; 
 end
+
+assign mul = most_frequent_num_1 * most_frequent_num_2 * most_frequent_num_3; 
 
 endmodule

@@ -14,7 +14,7 @@ reg tb_rst;
 reg [9:0] tb_num;
 
 // Outputs
-wire [27:0] tb_mul;
+wire [30:0] tb_mul;
 
 // Device Under Test (DUT)
 top uut (
@@ -32,25 +32,13 @@ top uut (
 initial tb_clk = 0;
 always #5 tb_clk = ~tb_clk;
 
-// Send a number for one clock cycle
-task send_num(input [9:0] value);
-begin
-    @(negedge tb_clk);
-    tb_num = value;
-    @(negedge tb_clk);
-end
-endtask
-
 // Simulation
 initial begin
     // Initialize inputs
     tb_rst = 1;
-    tb_num = 0;
 
     // Hold reset for 2 clock cycles
     repeat (2) @(negedge tb_clk);
-
-    tb_rst = 0;    
 
     // Read numbers from input.txt and send them to the DUT
     fd = $fopen("input.txt", "r");
@@ -64,7 +52,9 @@ initial begin
         result = $fscanf(fd, "%d\n", value);
 
         if (result == 1) begin
-            send_num(value);
+            @(negedge tb_clk);
+            tb_rst = 0;
+            tb_num = value;
         end
     end
 
