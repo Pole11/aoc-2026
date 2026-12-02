@@ -2,8 +2,7 @@
 
 module tb_top;
 
-// Testbench signals and variables
-
+// For Testbench signals and variables
 integer fd;
 integer value, next_value;
 integer result, next_result;
