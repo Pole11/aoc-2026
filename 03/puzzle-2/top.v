@@ -29,20 +29,25 @@ reg [15:0] size;
 reg forest [0:19999]; // 1 bit per cell (input is 141x141 = 19881)
 reg compute_done;
 
-// Compute: (r, c) = top-left corner, d = side length of the square
-reg [15:0] r, c, d;
+// Compute: (r, c) = first corner, (a, b) = edge to the next corner
+// (b rows down, a columns right). With a >= 1 and b >= 0 every square,
+// rotated or not, is counted exactly once. b = 0 is the puzzle 1 square.
+reg [15:0] r, c, a, b;
 
-// Addresses of the four corners of the current square
-wire [15:0] top_left     = r * size + c;
-wire [15:0] top_right    = top_left + d;
-wire [15:0] bottom_left  = top_left + d * size;
-wire [15:0] bottom_right = bottom_left + d;
+// Addresses of the four corners: the edge (a, b) turned by 90 degrees each time
+wire [15:0] p0 = r * size + c;
+wire [15:0] p1 = (r + b) * size + (c + a);
+wire [15:0] p2 = (r + a + b) * size + (c + a - b);
+wire [15:0] p3 = (r + a) * size + (c - b);
 
 // The four corners are all trees
-wire is_square = forest[top_left] && forest[top_right] && forest[bottom_left] && forest[bottom_right];
+wire is_square = forest[p0] && forest[p1] && forest[p2] && forest[p3];
 
-// Done with this top-left corner: it is not a tree, or a bigger square would not fit
-wire next_corner = !forest[top_left] || (r + d + 1 >= size) || (c + d + 1 >= size);
+// Done with this a: a bigger b would go off the left (c - b) or bottom (r + a + b) edge
+wire last_b = (b == c) || (r + a + b + 1 >= size);
+
+// Done with this corner: it is not a tree, or a bigger a would go off the right or bottom edge
+wire last_a = !forest[p0] || (c + a + 1 >= size) || (r + a + 1 >= size);
 
 assign ready = !rst && (state == S_RECEIVE);
 
@@ -74,7 +79,8 @@ always @(posedge clk) begin
         size <= 16'd0;
         r <= 16'd0;
         c <= 16'd0;
-        d <= 16'd1;
+        a <= 16'd1;
+        b <= 16'd0; // b=0 is the puzzle 1 square
 
     end else begin
         compute_done <= 1'b0; // it is a one cycle pulse
@@ -93,19 +99,25 @@ always @(posedge clk) begin
                     state <= S_COMPUTE;
                     r <= 16'd0;
                     c <= 16'd0;
-                    d <= 16'd1;
+                    a <= 16'd1;
+                    b <= 16'd0;
                 end else begin
                     size <= size + 1;
                 end
             end
 
             S_COMPUTE: begin
-                if (!next_corner) begin
-                    d <= d + 1; // try a bigger square
-                end else begin 
-                    // new top-left corner: reset d to 1
-                    d <= 16'd1;
-                    if (c + 2 < size) begin // a square needs at least one free column to its right, so the last column that can be a top-left corner is size - 2
+                if (!last_b && forest[p0]) begin
+                    b <= b + 1; // tilt the edge one more step
+                end else if (!last_a) begin
+                    // longer edge: start again from b = 0
+                    b <= 16'd0;
+                    a <= a + 1;
+                end else begin
+                    // new corner: reset a to 1 and b to 0
+                    a <= 16'd1;
+                    b <= 16'd0;
+                    if (c + 2 < size) begin // a square needs at least one free column to its right, so the last column that can be a corner is size - 2
                         c <= c + 1; // next column
                     end else begin
                         c <= 16'd0;
