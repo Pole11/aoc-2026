@@ -69,7 +69,7 @@ always @(posedge clk) begin
                     state <= S_SCAN;
                     idx   <= 10'd0;
 
-                    min_count_1 <= {32{1'b1}};
+                    min_count_1 <m= {32{1'b1}};
                     min_count_2 <= {32{1'b1}};
                     min_count_3 <= {32{1'b1}};
                 end

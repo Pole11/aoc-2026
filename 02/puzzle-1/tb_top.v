@@ -80,15 +80,4 @@ initial begin
     $dumpvars(0, tb_top);
 end
 
-// Monitor signals
-// initial begin
-//     $monitor(
-//         "Time=%0t | rst=%b | num=%0d | mul=%0d",
-//         $time,
-//         tb_rst,
-//         tb_num,
-//         tb_mul
-//     );
-// end
-
 endmodule

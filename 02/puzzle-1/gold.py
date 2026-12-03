@@ -17,7 +17,6 @@ def travel(program, start="r"):
 
 
 if __name__ == "__main__":
-    # Examples from the puzzle text
     assert travel("obbvb") == 16
     assert travel("roygbv") == 11
     assert travel("vbgyor") == 30
